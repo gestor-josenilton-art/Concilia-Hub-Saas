@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: concilia-hub
+    runtime: python
+    plan: starter
+    buildCommand: python -m compileall .
+    startCommand: python app.py
+    healthCheckPath: /health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 10000
+      - key: SESSION_MINUTES
+        value: 480
+      - key: UPLOAD_LIMIT_MB
+        value: 8

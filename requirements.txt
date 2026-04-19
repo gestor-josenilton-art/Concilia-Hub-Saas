@@ -1,0 +1,2 @@
+# Projeto executa apenas com a biblioteca padrao do Python 3.14.
+# pandas pode ser instalado futuramente para estilos avancados de DataFrame.
