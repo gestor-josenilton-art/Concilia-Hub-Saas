@@ -3,9 +3,14 @@ services:
     name: concilia-hub
     runtime: python
     plan: starter
+    region: oregon
     buildCommand: python -m compileall .
     startCommand: python app.py
     healthCheckPath: /health
+    disk:
+      name: concilia-data
+      mountPath: /opt/render/project/src/storage
+      sizeGB: 1
     envVars:
       - key: HOST
         value: 0.0.0.0
@@ -15,3 +20,7 @@ services:
         value: 480
       - key: UPLOAD_LIMIT_MB
         value: 8
+      - key: COOKIE_SECURE
+        value: 1
+      - key: CONCILIA_DATA_DIR
+        value: /opt/render/project/src/storage

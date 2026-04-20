@@ -6,10 +6,21 @@ import tempfile
 from pathlib import Path
 
 
-def _resolve_db_path(base_dir: Path) -> Path:
+def _resolve_db_path(base_dir: Path, data_dir: Path | None = None) -> Path:
     configured = os.environ.get('CONCILIA_DB_PATH')
     if configured:
         return Path(configured)
+
+    if data_dir is not None:
+        candidate = Path(data_dir) / 'processed' / 'concilia_hub.db'
+        try:
+            candidate.parent.mkdir(parents=True, exist_ok=True)
+            with sqlite3.connect(candidate) as connection:
+                connection.execute('CREATE TABLE IF NOT EXISTS __healthcheck (id INTEGER PRIMARY KEY)')
+                connection.commit()
+            return candidate
+        except sqlite3.Error:
+            pass
 
     candidates = [
         base_dir / 'data' / 'processed' / 'concilia_hub.db',
@@ -39,6 +50,8 @@ class Settings:
         self.upload_limit_mb = int(os.environ.get('UPLOAD_LIMIT_MB', '8'))
         self.cookie_secure = os.environ.get('COOKIE_SECURE', '0') == '1'
         self.default_plan = 'profissional'
+        self.data_root = Path(os.environ.get('CONCILIA_DATA_DIR', self.base_dir / 'data'))
+        self.db_path_override = os.environ.get('CONCILIA_DB_PATH', '').strip()
         self.default_modules = [
             'dashboard',
             'counterparties',
@@ -54,15 +67,15 @@ class Settings:
         self.auth_dir = self.base_dir / 'auth'
         self.database_dir = self.base_dir / 'database'
         self.ui_dir = self.base_dir / 'ui'
-        self.data_dir = self.base_dir / 'data'
+        self.data_dir = self.data_root
         self.raw_dir = self.data_dir / 'raw'
         self.processed_dir = self.data_dir / 'processed'
         self.output_dir = self.data_dir / 'output'
         self.models_dir = self.base_dir / 'models'
-        self.logs_dir = self.base_dir / 'logs'
+        self.logs_dir = self.data_dir / 'logs'
         self.config_dir = self.base_dir / 'config'
         self.static_dir = self.ui_dir / 'static'
-        self.db_path = _resolve_db_path(self.base_dir)
+        self.db_path = Path(self.db_path_override) if self.db_path_override else _resolve_db_path(self.base_dir, self.data_root)
 
 
 settings = Settings()

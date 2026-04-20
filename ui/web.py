@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import html
 import re
+from functools import lru_cache
 from email.parser import BytesParser
 from email.policy import default
 from http import HTTPStatus
@@ -64,6 +65,14 @@ def redirect_message(message: str) -> str:
     return quote(message, safe='')
 
 
+@lru_cache(maxsize=1)
+def load_css() -> str:
+    try:
+        return STATIC_FILE.read_text(encoding='utf-8')
+    except OSError:
+        return ''
+
+
 def page(title: str, body: str) -> str:
     return f'''<!DOCTYPE html>
 <html lang="pt-BR">
@@ -71,7 +80,7 @@ def page(title: str, body: str) -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{safe(title)}</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <style>{load_css()}</style>
 </head>
 <body>{body}</body>
 </html>'''
